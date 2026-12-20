@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — SecretWave Web{% endblock %}
+
+{% block content %}
+<section class="hero card">
+  <div class="hero-badge">Kriptografi + Steganografi Audio WAV</div>
+  <h1>Sembunyikan Pesan Rahasia di Dalam Audio WAV 16-bit</h1>
+  <p class="hero-desc">
+    <strong>SecretWave Web</strong> mengenkripsi pesan teks terlebih dahulu dengan password
+    (<strong>AES-256-GCM</strong> atau <strong>XOR Cipher</strong>), lalu menyisipkan setiap bit ke
+    <em>Least Significant Bit</em> (LSB) sampel PCM WAV 16-bit sehingga perubahan amplitudo hanya &plusmn;1
+    dari 65.536 level dan tidak terdengar oleh telinga manusia.
+  </p>
+  <div class="hero-actions">
+    <a href="{{ url_for('embed_page') }}" class="btn btn-primary">Mulai Embed Pesan</a>
+    <a href="{{ url_for('extract_page') }}" class="btn btn-secondary">Extract Pesan</a>
+    <a href="{{ url_for('download_sample_wav') }}" class="btn btn-outline">Unduh Sample WAV Demo (5 dtk)</a>
+  </div>
+</section>
+
+<section class="grid-2">
+  <div class="card">
+    <h2>Cara Kerja Penyisipan (Embed)</h2>
+    <ol class="step-list">
+      <li><strong>Enkripsi Pesan:</strong> Teks dienkripsi menggunakan password (AES-256-GCM atau XOR) menjadi byte <em>ciphertext</em>.</li>
+      <li><strong>Header 32-bit:</strong> Panjang <em>ciphertext</em> dikemas sebagai header 32-bit agar proses ekstraksi tahu kapan berhenti membaca.</li>
+      <li><strong>Modifikasi LSB:</strong> Setiap sampel WAV 16-bit disisipi 1 bit payload dengan rumus <code>(sampel &amp; ~1) | bit</code> tanpa mengubah header WAV.</li>
+      <li><strong>Evaluasi Kualitas:</strong> Sistem langsung menghitung <strong>MSE</strong> dan <strong>PSNR</strong> antara audio asli dan audio stego.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>Poin Teknis &amp; Catatan Penting</h2>
+    <ul class="bullet-list">
+      <li><strong>Wajib Lossless (WAV PCM):</strong> Format <em>lossy</em> seperti MP3/AAC/OGG akan merusak bit LSB saat kompresi sehingga pesan hilang.</li>
+      <li><strong>Enkripsi Sebelum Penyisipan:</strong> Steganografi menyembunyikan keberadaan pesan; kriptografi menjaga isi pesan tetap tak terbaca jika terdeteksi steganalisis.</li>
+      <li><strong>Kapasitas 1 Bit/Sampel:</strong> Audio 10 detik, 44.100 Hz mono menampung &approx;441.000 bit (&approx;55 KB). Audio stereo berkapasitas 2&times; lipat (&approx;110 KB).</li>
+      <li><strong>Sensitivitas:</strong> Pemotongan, pengubahan volume, atau kompresi ulang pada WAV stego akan merusak LSB pesan.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-header-row">
+    <div>
+      <h2>Kalkulator Kapasitas Audio WAV 16-bit</h2>
+      <p class="muted">Simulasikan kapasitas penyisipan berdasarkan durasi, <em>sample rate</em>, dan jumlah kanal.</p>
+    </div>
+  </div>
+  <div class="calc-grid">
+    <label class="field">
+      <span>Durasi Audio (detik)</span>
+      <input type="number" id="calcDuration" value="10" min="1" max="3600" />
+    </label>
+    <label class="field">
+      <span>Sample Rate (Hz)</span>
+      <select id="calcRate">
+        <option value="44100" selected>44.100 Hz (Standar CD)</option>
+        <option value="48000">48.000 Hz</option>
+        <option value="22050">22.050 Hz</option>
+        <option value="16000">16.000 Hz</option>
+      </select>
+    </label>
+    <label class="field">
+      <span>Kanal Audio</span>
+      <select id="calcChannels">
+        <option value="1" selected>Mono (1 Kanal)</option>
+        <option value="2">Stereo (2 Kanal)</option>
+      </select>
+    </label>
+    <div class="calc-result">
+      <span class="calc-label">Kapasitas Maksimal Pesan</span>
+      <strong id="calcOutput" class="calc-value">55.121 byte (&approx; 53,8 KB)</strong>
+      <span id="calcBits" class="calc-sub">440.968 bit tersedia (dikurangi 32 bit header)</span>
+    </div>
+  </div>
+</section>
+{% endblock %}
