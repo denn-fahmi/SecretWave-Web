@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Embed Message — SecretWave Web{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Embed Message (Sembunyikan Pesan)</h1>
+    <p class="muted">Unggah file audio <strong>WAV 16-bit PCM</strong>, masukkan pesan dan password, lalu unduh hasilnya beserta metrik MSE &amp; PSNR.</p>
+  </div>
+  <a href="{{ url_for('download_sample_wav') }}" class="btn btn-outline btn-sm">Unduh Sample WAV Demo</a>
+</div>
+
+<div class="grid-embed">
+  <section class="card">
+    <form id="embedForm" class="stack">
+      <div class="field">
+        <span>1. Pilih File Audio Penampung (.wav 16-bit)</span>
+        <label class="dropzone" id="embedDropzone">
+          <input type="file" id="embedAudioInput" name="audio" accept=".wav,audio/wav" required hidden />
+          <span class="dropzone-title" id="embedFileName">Klik atau seret file .wav ke sini</span>
+          <span class="dropzone-sub">Hanya menerima WAV PCM 16-bit (mono / stereo), maks. 3 MB</span>
+        </label>
+      </div>
+
+      <div id="embedWavInfo" class="info-strip hidden">
+        <div><small>Sample Rate</small><strong id="infoRate">-</strong></div>
+        <div><small>Kanal</small><strong id="infoChannels">-</strong></div>
+        <div><small>Durasi</small><strong id="infoDuration">-</strong></div>
+        <div><small>Kapasitas Maks</small><strong id="infoCapacity">-</strong></div>
+      </div>
+
+      <div class="field">
+        <div class="label-row">
+          <span>2. Pesan Rahasia</span>
+          <small id="msgByteCount" class="muted">0 byte UTF-8</small>
+        </div>
+        <textarea id="embedMessage" name="message" rows="5" placeholder="Tulis pesan rahasia yang ingin disembunyikan di dalam audio WAV..." required></textarea>
+      </div>
+
+      <div class="grid-2-tight">
+        <label class="field">
+          <span>3. Mode Enkripsi</span>
+          <select id="embedMode" name="mode">
+            <option value="aes" selected>AES-256-GCM (Direkomendasikan)</option>
+            <option value="xor">XOR Cipher (Mode Klasik / Simulasi UTS)</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>4. Password / Kunci</span>
+          <div class="pw-wrap">
+            <input type="password" id="embedPassword" name="password" placeholder="Masukkan password rahasia" required />
+            <button type="button" class="pw-toggle" data-target="embedPassword">Lihat</button>
+          </div>
+        </label>
+      </div>
+
+      <div id="embedError" class="alert alert-error hidden"></div>
+
+      <button type="submit" id="embedSubmitBtn" class="btn btn-primary btn-full">
+        Enkripsi &amp; Sisipkan ke Audio WAV
+      </button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Hasil Penyisipan &amp; Evaluasi Kualitas</h2>
+
+    <div id="embedEmptyState" class="empty-state">
+      <p>Belum ada hasil proses.</p>
+      <p class="muted">Setelah penyisipan selesai, Anda dapat membandingkan pemutaran audio asli vs audio stego, melihat nilai <strong>MSE</strong> dan <strong>PSNR</strong>, serta mengunduh file WAV stego.</p>
+    </div>
+
+    <div id="embedResultPanel" class="stack hidden">
+      <div class="alert alert-success" id="embedSuccessBanner">
+        Pesan berhasil dienkripsi dan disisipkan ke dalam audio WAV!
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <small>Mean Squared Error (MSE)</small>
+          <strong id="resMse">-</strong>
+        </div>
+        <div class="metric-card">
+          <small>Peak Signal-to-Noise Ratio (PSNR)</small>
+          <strong id="resPsnr">-</strong>
+        </div>
+        <div class="metric-card">
+          <small>Sampel Termodifikasi</small>
+          <strong id="resModified">-</strong>
+        </div>
+        <div class="metric-card">
+          <small>Total Bit Disisipkan (incl. Header 32-bit)</small>
+          <strong id="resBits">-</strong>
+        </div>
+      </div>
+
+      <div class="audio-compare">
+        <div class="audio-box">
+          <small>Audio Asli (Cover)</small>
+          <audio id="origAudioPreview" controls></audio>
+        </div>
+        <div class="audio-box">
+          <small>Audio Stego (Hasil LSB)</small>
+          <audio id="stegoAudioPreview" controls></audio>
+        </div>
+      </div>
+
+      <a id="downloadStegoBtn" class="btn btn-primary btn-full" download="stego.wav">
+        Unduh File WAV Stego
+      </a>
+    </div>
+  </section>
+</div>
+{% endblock %}

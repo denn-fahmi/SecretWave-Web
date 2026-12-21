@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}SecretWave Web — Steganografi Audio WAV LSB &amp; Kriptografi{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="{{ url_for('index') }}">
+        <svg class="brand-icon" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#0ea5e9" fill-opacity="0.16" />
+          <path d="M5 16h3l2.5-7 3.5 14 3.5-11 2.5 7 2-3h5" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <div>
+          <span class="brand-name">SecretWave Web</span>
+          <span class="brand-sub">WAV 16-bit LSB + XOR/AES</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Navigasi utama">
+        <a href="{{ url_for('index') }}" class="nav-link {% if active_page == 'home' %}active{% endif %}">Dashboard</a>
+        <a href="{{ url_for('embed_page') }}" class="nav-link {% if active_page == 'embed' %}active{% endif %}">Embed Message</a>
+        <a href="{{ url_for('extract_page') }}" class="nav-link {% if active_page == 'extract' %}active{% endif %}">Extract Message</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>SecretWave Web &mdash; Proyek Kriptografi &amp; Steganografi Audio (Den Fahmi Satria / 312410523)</span>
+      <span>Format Penampung: WAV 16-bit PCM Lossless</span>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
